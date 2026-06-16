@@ -1,0 +1,342 @@
+:root {
+  --bg:         #050810;
+  --gold:       #F5C84A;
+  --rose:       #F07A8A;
+  --coral:      #F0855A;
+  --silver:     #C8D8F0;
+  --text:       #F5EFE0;
+  --text-muted: #8A9BB5;
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Halftone texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, #C8D8F0 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.045;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Canvas — fireworks + particle field */
+#canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Star constellation layer */
+#stars-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+
+.star {
+  position: absolute;
+  color: var(--silver);
+  line-height: 1;
+  opacity: 0;
+  transform-origin: center center;
+  text-shadow:
+    0 0 3px  rgba(200, 216, 240, 1.0),
+    0 0 10px rgba(200, 216, 240, 0.9),
+    0 0 22px rgba(200, 216, 240, 0.55),
+    0 0 44px rgba(200, 216, 240, 0.22);
+  will-change: transform, opacity;
+}
+
+@keyframes twinkle {
+  0%   { opacity: 0.9;  }
+  20%  { opacity: 0.15; }
+  55%  { opacity: 0.95; }
+  80%  { opacity: 0.3;  }
+  100% { opacity: 0.88; }
+}
+
+@keyframes star-shimmer {
+  0%, 100% { opacity: 0.88; }
+  50%       { opacity: 0.28; }
+}
+
+@keyframes heart-pulse-scale {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Falling hearts layer */
+#hearts-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.falling-heart {
+  position: absolute;
+  top: -22px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: fall-heart linear forwards;
+}
+
+@keyframes fall-heart {
+  0%   { transform: translateY(0)      translateX(0)    rotate(-7deg); opacity: 0;    }
+  10%  {                                                                opacity: 0.28; }
+  78%  {                                                                opacity: 0.20; }
+  100% { transform: translateY(110vh)  translateX(16px) rotate(9deg);  opacity: 0;    }
+}
+
+/* ── Note container ──────────────────────────────────────────────────────── */
+
+#note-container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+  padding: 28px 20px;
+  overflow: hidden;
+}
+
+/* ── Paper card ─────────────────────────────────────────────────────────── */
+/*
+ * Cream #fffaf2 paper with:
+ *   – SVG fractal-noise grain at low opacity
+ *   – faint brown ruled lines aligned to line-height
+ *   – a single red-pink left-margin line
+ *   – soft three-level drop shadow (as if resting on the background)
+ *   – a barely-noticeable tilt of -0.6 deg
+ *   – slides in from 18px below and fades in when .visible is added
+ */
+
+#note-paper {
+  position: relative;
+  max-width: 500px;
+  width: 100%;
+  padding: 40px 42px 54px 52px;   /* extra left padding leaves room past margin line */
+  border-radius: 1px;
+
+  /* Cream base */
+  background-color: #fffaf2;
+
+  /* Paper grain — 200×200 fractal noise SVG tiled */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.038'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+
+  /* Resting shadows — light, medium, deep */
+  box-shadow:
+    0 1px 3px  rgba(0, 0, 0, 0.08),
+    0 5px 18px rgba(0, 0, 0, 0.16),
+    0 22px 52px rgba(0, 0, 0, 0.14),
+    inset 0 0 0 1px rgba(140, 108, 60, 0.07);
+
+  /* Tilt like it was casually placed */
+  transform: rotate(-0.6deg) translateY(18px);
+  opacity: 0;
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 0, 0.30, 1);
+}
+
+#note-paper.visible {
+  opacity: 1;
+  transform: rotate(-0.6deg) translateY(0);
+}
+
+/* Faint red left margin line */
+#note-paper::before {
+  content: '';
+  position: absolute;
+  left: 44px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(205, 80, 70, 0.11);
+  pointer-events: none;
+}
+
+/* ── Masking tape ────────────────────────────────────────────────────────── */
+
+.tape {
+  position: absolute;
+  height: 22px;
+  z-index: 2;
+  pointer-events: none;
+
+  /* Layered tape look: centre highlight + horizontal grain */
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(218, 196, 148, 0.38) 0%,
+      rgba(234, 214, 165, 0.56) 30%,
+      rgba(240, 220, 172, 0.62) 50%,
+      rgba(232, 210, 160, 0.54) 70%,
+      rgba(215, 192, 140, 0.36) 100%
+    ),
+    repeating-linear-gradient(
+      91deg,
+      transparent         0px,
+      rgba(190,162,108,0.07) 1px,
+      transparent         2.5px,
+      rgba(188,158,104,0.05) 4px,
+      transparent         5.5px
+    );
+
+  /* Tape casts a tiny shadow onto the paper */
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.09),
+    0 1px 2px rgba(0, 0, 0, 0.07);
+}
+
+.tape-tl {
+  width: 66px;
+  top:  -7px;
+  left: 20px;
+  transform: rotate(-9deg);
+}
+
+.tape-br {
+  width: 54px;
+  bottom: -7px;
+  right:  18px;
+  transform: rotate(7deg);
+}
+
+/* ── Hand-drawn heart doodle ─────────────────────────────────────────────── */
+
+.note-doodle {
+  position: absolute;
+  bottom: 20px;
+  right: 26px;
+  width: 28px;
+  height: 26px;
+  opacity: 0.30;
+  transform: rotate(4deg);
+}
+
+/* ── Note text ───────────────────────────────────────────────────────────── */
+/*
+ * Caveat 600 — neat handwriting, not childish.
+ * Dark brown ink (#3c2009), left-aligned like a real letter.
+ * Faint ruled lines on the background, matching line-height exactly.
+ */
+
+#note {
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.9em;
+  color: #3c2009;
+  text-align: left;
+  letter-spacing: 0.018em;
+  width: 100%;
+
+  /* Ruled lines — repeat every line-height, tinted warm brown */
+  background-image:
+    repeating-linear-gradient(
+      transparent,
+      transparent       calc(1.9em - 1px),
+      rgba(148, 110, 55, 0.10) calc(1.9em - 1px),
+      rgba(148, 110, 55, 0.10) 1.9em
+    );
+  background-size: 100% 1.9em;
+}
+
+.note-line  { display: block; }
+.note-blank { display: block; height: 0.95em; }
+
+.word {
+  display: inline;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.word.visible { opacity: 1; }
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+#footer {
+  position: fixed;
+  bottom: 18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  opacity: 0;
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 2s ease;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  #note-paper {
+    padding: 28px 28px 42px 36px;
+    max-width: calc(100vw - 28px);
+  }
+
+  #note-paper::before {
+    left: 32px;
+  }
+
+  .tape-tl { left: 14px; }
+  .tape-br { right: 12px; }
+
+  #note {
+    font-size: 19px;
+    line-height: 1.85em;
+    background-size: 100% 1.85em;
+    background-image:
+      repeating-linear-gradient(
+        transparent,
+        transparent       calc(1.85em - 1px),
+        rgba(148, 110, 55, 0.10) calc(1.85em - 1px),
+        rgba(148, 110, 55, 0.10) 1.85em
+      );
+  }
+
+  .note-blank { height: 0.85em; }
+
+  #note-container { padding: 18px 14px; }
+}
+
+@media (max-width: 420px) {
+  #note {
+    font-size: 17px;
+  }
+
+  #note-paper {
+    padding: 22px 22px 36px 30px;
+  }
+}

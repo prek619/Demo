@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:wght@300&display=swap" rel="stylesheet" />
+    <title>Demo Day 🎆</title>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <div id="stars-layer"></div>
+    <div id="hearts-layer"></div>
+
+    <div id="note-container">
+      <div id="note-paper">
+
+        <!-- masking tape top-left -->
+        <div class="tape tape-tl"></div>
+
+        <!-- masking tape bottom-right -->
+        <div class="tape tape-br"></div>
+
+        <!-- tiny hand-drawn heart doodle, bottom-right corner -->
+        <div class="note-doodle">
+          <svg width="28" height="26" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 22.5C7 17.8 2.5 13.5 2.5 8C2.5 5 5 2.8 7.8 3C10 3.2 12.2 4.8 14 7.5C15.8 4.8 18 3.2 20.2 3C23 2.8 25.5 5 25.5 8C25.5 13.5 21 17.8 14 22.5Z" stroke="#5c3a1e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div id="note"></div>
+      </div>
+    </div>
+
+    <div id="footer">made with love ♥</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
